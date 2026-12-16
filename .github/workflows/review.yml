@@ -1,0 +1,50 @@
+name: AI review
+# Claude checks the content of changed entries against their sources and the ioBroker documentation (RAG server)
+# and posts one comment. It never approves, merges or pushes; a maintainer decides (CODEOWNERS).
+#
+# - Pull requests from branches of this repository: automatically.
+# - Pull requests from forks get no secrets from GitHub; there a maintainer writes "@claude review" in a comment.
+#   The action checks that the commenter has write access.
+#
+# Needs the Claude GitHub App on this repository (it posts the comments) and the secret ANTHROPIC_API_KEY
+# (or CLAUDE_CODE_OAUTH_TOKEN, then change the input below).
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+    paths: ['knowledge/**']
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  id-token: write
+env:
+  CLAUDE_ARGS: >-
+    --mcp-config '{"mcpServers":{"iobroker-docs":{"type":"http","url":"https://rag.iobroker.net/mcp"}}}'
+    --allowedTools "mcp__iobroker-docs__search_adapter_development,mcp__iobroker-docs__search_iobroker_docs,Read,Glob,Grep,WebFetch,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)"
+    --disallowedTools "Bash(git push:*),Edit,Write,NotebookEdit,mcp__iobroker-docs__propose_knowledge"
+jobs:
+  auto:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: ${{ env.CLAUDE_ARGS }}
+          prompt: |
+            Review pull request #${{ github.event.pull_request.number }} of ${{ github.repository }} as described in REVIEW.md.
+            Get the changes with `gh pr diff ${{ github.event.pull_request.number }}`.
+            Post the result as one comment with `gh pr comment ${{ github.event.pull_request.number }} --body-file -`.
+  mention:
+    if: github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          allow_fork_prs: "true"
+          claude_args: ${{ env.CLAUDE_ARGS }}

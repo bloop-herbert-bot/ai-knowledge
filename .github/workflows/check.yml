@@ -1,0 +1,32 @@
+name: Check
+# Runs on every pull request, from forks too. Needs no secrets: format, credentials, similar documentation.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: pip install pyyaml pytest
+      - name: Tests of the checker
+        run: python -m pytest -q tools
+      - name: Format of the entries
+        run: python tools/check_entries.py
+      - name: Existing documentation on the same subject (information for the reviewer)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          git diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}...HEAD" -- 'knowledge/*.md' > changed.txt
+          if [ -s changed.txt ]; then python tools/similar.py $(cat changed.txt) >> "$GITHUB_STEP_SUMMARY"; fi
+      # The gitleaks action needs a license for organizations; the container does the same without one.
+      - name: Credentials (gitleaks)
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo --redact --no-banner
