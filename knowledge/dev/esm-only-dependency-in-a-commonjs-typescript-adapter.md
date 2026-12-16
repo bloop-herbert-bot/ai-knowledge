@@ -16,7 +16,7 @@ A static import of such a package fails at compile time:
 
 Load the value with a dynamic `import()` and take the type from a type-only import with `resolution-mode`. With `Node16` TypeScript keeps `import()` in the output instead of turning it into `require()`. Check that once after the first build with `grep -n "import(" build/main.js`. Do not switch `module` to `commonjs` later: then TypeScript rewrites `import()` to `require()`.
 
-Node.js 22.12 and later (and 20.19) can `require()` ESM without top-level await, so the runtime error `ERR_REQUIRE_ESM` does not appear there. The compile errors above still do, and the dynamic import works on every Node.js version. Checked with TypeScript 6.0.3 and Node.js 22.23.
+Since Node.js 22.12, `require()` can load ESM without top-level await. With `engines.node` at `>=22.22.2`, the minimum of js-controller 8, the runtime error `ERR_REQUIRE_ESM` therefore no longer appears. The compile errors above still do, so the dynamic import stays the way to go. Checked with TypeScript 6.0.3 and Node.js 22.23.
 
 - `typeof import('package').Client` as a field type breaks `@typescript-eslint/consistent-type-imports`, an error in `@iobroker/eslint-config`. Use `import type`.
 - Do not give the imported type and the loaded value the same name.

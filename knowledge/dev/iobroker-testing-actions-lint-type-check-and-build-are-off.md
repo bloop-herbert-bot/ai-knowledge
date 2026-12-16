@@ -11,7 +11,7 @@ Older adapter workflows build every job from single steps (`actions/checkout`, `
 - `ioBroker/testing-action-check@v2` installs with `npm ci` and always runs `npm run test:package` (turn it off with `test-command: 'false'`). `type-checking` and `lint` default to `false`: without them the job is green without ever running `npm run check` or `npm run lint`.
 - `ioBroker/testing-action-adapter@v1` and `ioBroker/testing-action-deploy@v1` have `build: false` by default. A TypeScript adapter needs `build: true` in both. Otherwise the tests start an adapter without `build/`, and the deploy job publishes a package without code.
 
-The repository checker requires at least Node.js 22 in `engines`. Keep the Node.js matrix and `engines.node` consistent.
+For `engines.node`, take the minimum of the current js-controller: `>=22.22.2` for js-controller 8. The repository checker requires at least 22. Keep the Node.js matrix of the workflow and `engines.node` consistent.
 
 The create-adapter guide on shared testing workflows and the workflow of `ioBroker.example` show a complete file with all three options set. When you adapt an older workflow by hand, compare against them instead of only replacing the `uses:` lines.
 
@@ -34,3 +34,4 @@ The create-adapter guide on shared testing workflows and the workflow of `ioBrok
 - https://github.com/ioBroker/testing-action-deploy/blob/v1.6.0/action.yml
 - https://github.com/ioBroker/ioBroker.example/blob/master/TypeScript/.github/workflows/test-and-release.yml
 - https://github.com/ioBroker/ioBroker.repochecker/blob/7156745b36e014b419978126923d4e1d31cf9a5b/lib/M0000_PackageJson.js#L25
+- https://github.com/ioBroker/ioBroker.js-controller/blob/master/packages/controller/package.json

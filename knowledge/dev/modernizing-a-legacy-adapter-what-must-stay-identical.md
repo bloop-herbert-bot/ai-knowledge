@@ -24,7 +24,9 @@ If you find a real bug while translating, fix it in a separate commit, so the mi
 | `admin/index_m.html`, `admin/words.js` | `admin/jsonConfig.json` and `admin/i18n/<lang>.json` |
 | `common.materialize: true` | `common.adminUI: { "config": "json" }` |
 | `.eslintrc.json`, `.prettierrc.json` | `eslint.config.mjs`, `prettier.config.mjs` from `@iobroker/eslint-config` |
-| `@iobroker/legacy-testing` | `@iobroker/testing` |
+| `@iobroker/legacy-testing` | the newest `@iobroker/testing` |
+| `chai`, `should`, `expect` | `node:assert/strict` |
+| `"engines": { "node": ">=18" }` or similar | the minimum of the current js-controller, `>=22.22.2` for js-controller 8 |
 | `request` | `axios` or the built-in `fetch` |
 | `.npmignore` | deleted, `files` in `package.json` decides |
 | (none) | `tsconfig.json` for type checking, `tsconfig.build.json` for the build |
