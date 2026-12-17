@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" data-copy="Copy" data-copied="Copied">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ioBroker RAG: connect the ioBroker documentation to Claude, ChatGPT and Gemini</title>
+<meta name="description" content="How to connect the public ioBroker RAG MCP server to Claude, ChatGPT, Gemini and other AI assistants, so they search the current ioBroker documentation before they answer.">
+<link rel="alternate" hreflang="en" href="https://iobroker.github.io/ai-knowledge/">
+<link rel="alternate" hreflang="de" href="https://iobroker.github.io/ai-knowledge/de/">
+<link rel="alternate" hreflang="ru" href="https://iobroker.github.io/ai-knowledge/ru/">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="topbar">
+      <a class="wordmark" href="./">ioBroker RAG</a>
+      <nav aria-label="Language">
+        <ul class="langs">
+          <li><a href="./" aria-current="page" hreflang="en">English</a></li>
+          <li><a href="de/" hreflang="de" lang="de">Deutsch</a></li>
+          <li><a href="ru/" hreflang="ru" lang="ru">Русский</a></li>
+        </ul>
+      </nav>
+    </div>
+    <h1>The ioBroker documentation for your AI assistant</h1>
+    <p class="lead">Connect this server to Claude, ChatGPT, Gemini or any other MCP client. The assistant then searches the current ioBroker documentation, the adapter documentation and the source code before it answers.</p>
+    <div class="endpoint">
+      <span class="endpoint-url">https://rag.iobroker.net/mcp</span>
+      <button class="copy" type="button" data-copy-text="https://rag.iobroker.net/mcp">Copy</button>
+      <p class="endpoint-note">MCP server over Streamable HTTP. Public and read-only: no account, no key.</p>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-labelledby="toc-title">
+    <h2 id="toc-title">On this page</h2>
+    <ul>
+      <li><a href="#what">What it does</a></li>
+      <li><a href="#tools">Tools</a></li>
+      <li><a href="#claude">Claude</a></li>
+      <li class="sub"><a href="#claude-code">Claude Code</a></li>
+      <li class="sub"><a href="#claude-ai">claude.ai and Desktop</a></li>
+      <li class="sub"><a href="#claude-api">Claude API</a></li>
+      <li><a href="#chatgpt">ChatGPT</a></li>
+      <li class="sub"><a href="#chatgpt-web">chatgpt.com</a></li>
+      <li class="sub"><a href="#openai-api">OpenAI API</a></li>
+      <li><a href="#gemini">Gemini</a></li>
+      <li class="sub"><a href="#gemini-cli">Gemini CLI</a></li>
+      <li class="sub"><a href="#gemini-api">Gemini API</a></li>
+      <li><a href="#other">Other clients and REST</a></li>
+      <li><a href="#tips">Asking good questions</a></li>
+      <li><a href="#contribute">Add what you learned</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <section id="what">
+      <h2>What it does</h2>
+      <p>Language models know ioBroker only from their training data. That knowledge is often outdated: old APIs, adapters that are no longer maintained, settings that moved. This server searches the current sources instead and hands the assistant the matching passages, each with the file it comes from.</p>
+      <p>It searches the ioBroker documentation (ioBroker.docs), the documentation of the adapters, the source code and documentation of core libraries such as js-controller and adapter-core, and the reviewed knowledge base <a href="https://github.com/ioBroker/ai-knowledge">ioBroker/ai-knowledge</a>. The index is rebuilt every day.</p>
+      <p>The server does not see your installation. It knows nothing about your objects, states or logs: its results are background knowledge, not the state of your system.</p>
+      <div class="note">
+        <p>Your questions are sent to rag.iobroker.net. Do not put passwords, tokens or personal data into them.</p>
+      </div>
+    </section>
+
+    <section id="tools">
+      <h2>Tools</h2>
+      <p>The assistant picks the tool itself. You only connect the server.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Tool</th><th scope="col">What it searches</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>search_iobroker_docs</code></td>
+              <td>Documentation and source code. For questions about scripts, adapters, objects, states, Blockly, VIS, Admin, installation and error messages.</td>
+            </tr>
+            <tr>
+              <td><code>search_adapter_development</code></td>
+              <td>Only what adapter developers need: the developer documentation, the templates of create-adapter, ioBroker.example, @iobroker/testing, the rules of the repository checker and reviewed community knowledge. Comes with the next server update.</td>
+            </tr>
+            <tr>
+              <td><code>propose_knowledge</code></td>
+              <td>Proposes a new entry for the knowledge base. Only clients with a write token from the maintainers see it.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="claude">
+      <h2>Claude</h2>
+
+      <h3 id="claude-code">Claude Code</h3>
+      <p>Run this in a terminal:</p>
+      <div class="code"><pre><code>claude mcp add --transport http --scope user iobroker-docs https://rag.iobroker.net/mcp</code></pre></div>
+      <p>With <code>--scope user</code> the server is available in all your projects; without it, only in the current one. Type <code>/mcp</code> in Claude Code to check the connection.</p>
+
+      <h3 id="claude-ai">claude.ai and Claude Desktop</h3>
+      <ol class="steps">
+        <li>Open the <a href="https://claude.ai/customize/connectors">connectors page</a>.</li>
+        <li>Click <b>+ Add</b>, then <b>Add custom connector</b>.</li>
+        <li>Enter <code>https://rag.iobroker.net/mcp</code> and click <b>Continue</b>.</li>
+        <li>Check the name, for example <i>ioBroker docs</i>. Under <b>Sign-in method</b> choose <b>No sign-in</b>.</li>
+        <li>Click <b>Add</b>.</li>
+      </ol>
+      <p>The connector then works in claude.ai, Claude Desktop and Cowork. You can switch it off per chat in the <b>Search and tools</b> menu. If you are logged in to Claude Code with the same account, it is available there too.</p>
+      <p>Custom connectors are available on all plans; the Free plan allows one. On Team and Enterprise plans an owner adds the connector for the organization, and members click <b>Connect</b>.</p>
+      <p class="source">Official guide: <a href="https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp">Get started with custom connectors using remote MCP</a></p>
+
+      <h3 id="claude-api">Claude API</h3>
+      <p>The MCP connector of the Messages API connects to the server for you, without an MCP client of your own. It is a beta feature.</p>
+      <div class="code" data-label="Python"><pre><code>import anthropic
+
+client = anthropic.Anthropic()
+
+response = client.beta.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=16000,
+    betas=["mcp-client-2025-11-20", "server-side-fallback-2026-07-01"],
+    fallbacks="default",
+    mcp_servers=[{"type": "url", "url": "https://rag.iobroker.net/mcp", "name": "iobroker-docs"}],
+    tools=[{"type": "mcp_toolset", "mcp_server_name": "iobroker-docs"}],
+    messages=[{"role": "user", "content": "How does an adapter react when a state changes?"}],
+)
+
+if response.stop_reason == "refusal":
+    print("Declined:", response.stop_details)
+else:
+    print("".join(block.text for block in response.content if block.type == "text"))</code></pre></div>
+      <div class="code" data-label="TypeScript"><pre><code>import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic();
+
+const response = await client.beta.messages.create({
+  model: "claude-opus-5-5",
+  max_tokens: 16000,
+  betas: ["mcp-client-2025-11-20", "server-side-fallback-2026-07-01"],
+  fallbacks: "default",
+  mcp_servers: [{ type: "url", url: "https://rag.iobroker.net/mcp", name: "iobroker-docs" }],
+  tools: [{ type: "mcp_toolset", mcp_server_name: "iobroker-docs" }],
+  messages: [{ role: "user", content: "How does an adapter react when a state changes?" }],
+});
+
+if (response.stop_reason === "refusal") {
+  console.error("Declined:", response.stop_details);
+} else {
+  for (const block of response.content) {
+    if (block.type === "text") console.log(block.text);
+  }
+}</code></pre></div>
+      <p>To sign in, run <code>ant auth login</code> once (Anthropic CLI) or set <code>ANTHROPIC_API_KEY</code>. <code>fallbacks: "default"</code> lets the API continue the request on another model if a safety filter declines it. Leave it out if you do not want that.</p>
+      <p class="source">Official guide: <a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector">MCP connector</a></p>
+    </section>
+
+    <section id="chatgpt">
+      <h2>ChatGPT</h2>
+
+      <h3 id="chatgpt-web">chatgpt.com</h3>
+      <ol class="steps">
+        <li>Open <a href="https://chatgpt.com/plugins">ChatGPT Plugins</a> in the browser.</li>
+        <li>Select the plus button, then <b>Add custom MCP server</b>.</li>
+        <li>Enter a name, for example <i>ioBroker docs</i>, and as <b>Server URL</b> <code>https://rag.iobroker.net/mcp</code>.</li>
+        <li>Choose <b>No authentication</b>.</li>
+        <li>Read the risk warning, select <b>I understand and want to continue</b>, then <b>Create as a plugin</b>.</li>
+        <li>Install the plugin. In a chat, type <kbd>@</kbd> and select it.</li>
+      </ol>
+      <p>OpenAI and the admin of your workspace decide who may add custom MCP servers. If you do not see the option, check your plan and the workspace settings.</p>
+      <p class="source">Official guide: <a href="https://developers.openai.com/api/docs/guides/custom-mcp-server">Add custom MCP server</a></p>
+
+      <h3 id="openai-api">OpenAI API</h3>
+      <p>The Responses API connects to remote MCP servers with the tool type <code>mcp</code>.</p>
+      <div class="code" data-label="Python"><pre><code>from openai import OpenAI
+
+client = OpenAI()  <span class="c"># reads OPENAI_API_KEY</span>
+
+response = client.responses.create(
+    model="gpt-6.3-astra",  <span class="c"># or another current model</span>
+    tools=[{
+        "type": "mcp",
+        "server_label": "iobroker_docs",
+        "server_description": "Search the ioBroker documentation and source code.",
+        "server_url": "https://rag.iobroker.net/mcp",
+        "require_approval": "never",
+    }],
+    input="How does an adapter react when a state changes?",
+)
+
+print(response.output_text)</code></pre></div>
+      <p><code>"require_approval": "never"</code> is fine for this server: it is public and its tools only search. Keep approvals on for servers whose tools can change data.</p>
+      <p class="source">Official guide: <a href="https://developers.openai.com/api/docs/guides/tools-connectors-mcp">MCP servers in the Responses API</a></p>
+    </section>
+
+    <section id="gemini">
+      <h2>Gemini</h2>
+
+      <h3 id="gemini-cli">Gemini CLI</h3>
+      <p>Run this in a terminal:</p>
+      <div class="code"><pre><code>gemini mcp add --transport http --scope user iobroker-docs https://rag.iobroker.net/mcp</code></pre></div>
+      <p>Or add the server to <code>~/.gemini/settings.json</code>:</p>
+      <div class="code"><pre><code>{
+  "mcpServers": {
+    "iobroker-docs": {
+      "httpUrl": "https://rag.iobroker.net/mcp"
+    }
+  }
+}</code></pre></div>
+      <p>Start <code>gemini</code> and type <code>/mcp</code> to see the tools.</p>
+      <p class="source">Official guide: <a href="https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md">MCP servers with Gemini CLI</a></p>
+
+      <h3 id="gemini-api">Gemini API</h3>
+      <p>The Interactions API connects to remote MCP servers that use Streamable HTTP, as this one does. The server name must not contain <code>-</code>.</p>
+      <div class="code" data-label="Python"><pre><code>from google import genai
+
+client = genai.Client()  <span class="c"># reads GEMINI_API_KEY</span>
+
+interaction = client.interactions.create(
+    model="gemini-4-hydrogen",  <span class="c"># or another current model</span>
+    input="How does an adapter react when a state changes?",
+    tools=[{
+        "type": "mcp_server",
+        "name": "iobroker_docs",
+        "url": "https://rag.iobroker.net/mcp",
+    }],
+)
+
+print(interaction.output_text)</code></pre></div>
+      <p class="source">Official guide: <a href="https://ai.google.dev/gemini-api/docs/function-calling#mcp">Remote MCP in the Gemini API</a></p>
+    </section>
+
+    <section id="other">
+      <h2>Other clients and the REST API</h2>
+      <p>Every MCP client that supports remote servers over Streamable HTTP can use <code>https://rag.iobroker.net/mcp</code>. Look for "remote MCP server", "HTTP" or "custom connector" in its settings.</p>
+      <p>Without MCP, ask the REST API directly:</p>
+      <div class="code" data-label="curl"><pre><code>curl -s https://rag.iobroker.net/query \
+  -H "Content-Type: application/json" \
+  -d '{"question": "How do I create a state in an adapter?", "top_k": 5}'</code></pre></div>
+      <div class="code" data-label="PowerShell"><pre><code>Invoke-RestMethod -Method Post -Uri https://rag.iobroker.net/query `
+  -ContentType "application/json" `
+  -Body '{"question": "How do I create a state in an adapter?", "top_k": 5}'</code></pre></div>
+      <p>The answer contains <code>sources</code>, the passages with file and license, best first, and <code>context</code>, all passages as one text, ready for a prompt. <code>top_k</code> is 1 to 20. All fields: <a href="https://github.com/bloop-herbert-bot/ioBrokerRAG/blob/main/docs/api.md">API description</a>.</p>
+    </section>
+
+    <section id="tips">
+      <h2>Asking good questions</h2>
+      <ul>
+        <li>If the assistant answers from memory, tell it: "Search the ioBroker docs first."</li>
+        <li>Name versions when they matter, for example "js-controller 7" or "Admin 7".</li>
+        <li>Ask for the source: "Name the file you took this from." Then you can check it.</li>
+        <li>Paste the exact error message from the log. Leave out passwords, IP addresses and host names.</li>
+      </ul>
+      <p>For an adapter repository, put this into <code>AGENTS.md</code> or <code>CLAUDE.md</code>, so coding agents search before they write code:</p>
+      <div class="code"><pre><code>Before you write or change ioBroker adapter code, search the ioBroker RAG
+(MCP server https://rag.iobroker.net/mcp) for the API, the templates and the
+rules of the repository checker. When you verified something the documentation
+does not say, offer a pull request to https://github.com/ioBroker/ai-knowledge.</code></pre></div>
+    </section>
+
+    <section id="contribute">
+      <h2>Add what you learned</h2>
+      <p>The search also finds reviewed community knowledge from <a href="https://github.com/ioBroker/ai-knowledge">ioBroker/ai-knowledge</a>: pitfalls, workarounds and rules that the documentation does not state yet. Every entry is verified, links its sources and is merged by a maintainer.</p>
+      <p>If you or your assistant found out something that is missing, for example a changed rule of the repository checker or a problem with a GitHub Actions runner, open a pull request there. <a href="https://github.com/ioBroker/ai-knowledge/blob/main/AGENTS.md">AGENTS.md</a> describes the format. Agents with a write token can use the tool <code>propose_knowledge</code> instead.</p>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="inner">
+    <p>Source code of the server: <a href="https://github.com/bloop-herbert-bot/ioBrokerRAG">ioBrokerRAG</a>. Knowledge base and this page: <a href="https://github.com/ioBroker/ai-knowledge">ioBroker/ai-knowledge</a>, MIT license. Fonts: Golos Text and JetBrains Mono, SIL Open Font License.</p>
+    <p>The client instructions were checked on 2026-12-17. Vendors change their menus; each section links their own guide.</p>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

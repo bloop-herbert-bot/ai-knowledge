@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="de" data-copy="Kopieren" data-copied="Kopiert">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ioBroker RAG: die ioBroker-Dokumentation mit Claude, ChatGPT und Gemini verbinden</title>
+<meta name="description" content="So verbindest du den öffentlichen MCP-Server ioBroker RAG mit Claude, ChatGPT, Gemini und anderen KI-Assistenten, damit sie vor der Antwort in der aktuellen ioBroker-Dokumentation suchen.">
+<link rel="alternate" hreflang="en" href="https://iobroker.github.io/ai-knowledge/">
+<link rel="alternate" hreflang="de" href="https://iobroker.github.io/ai-knowledge/de/">
+<link rel="alternate" hreflang="ru" href="https://iobroker.github.io/ai-knowledge/ru/">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="topbar">
+      <a class="wordmark" href="./">ioBroker RAG</a>
+      <nav aria-label="Sprache">
+        <ul class="langs">
+          <li><a href="../" hreflang="en" lang="en">English</a></li>
+          <li><a href="./" aria-current="page" hreflang="de">Deutsch</a></li>
+          <li><a href="../ru/" hreflang="ru" lang="ru">Русский</a></li>
+        </ul>
+      </nav>
+    </div>
+    <h1>Die ioBroker-Dokumentation für deinen KI-Assistenten</h1>
+    <p class="lead">Verbinde diesen Server mit Claude, ChatGPT, Gemini oder einem anderen MCP-Client. Der Assistent sucht dann vor seiner Antwort in der aktuellen ioBroker-Dokumentation, in der Dokumentation der Adapter und im Quellcode.</p>
+    <div class="endpoint">
+      <span class="endpoint-url">https://rag.iobroker.net/mcp</span>
+      <button class="copy" type="button" data-copy-text="https://rag.iobroker.net/mcp">Kopieren</button>
+      <p class="endpoint-note">MCP-Server über Streamable HTTP. Öffentlich und nur lesend: kein Konto, kein Schlüssel.</p>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-labelledby="toc-title">
+    <h2 id="toc-title">Auf dieser Seite</h2>
+    <ul>
+      <li><a href="#what">Was er macht</a></li>
+      <li><a href="#tools">Tools</a></li>
+      <li><a href="#claude">Claude</a></li>
+      <li class="sub"><a href="#claude-code">Claude Code</a></li>
+      <li class="sub"><a href="#claude-ai">claude.ai und Desktop</a></li>
+      <li class="sub"><a href="#claude-api">Claude API</a></li>
+      <li><a href="#chatgpt">ChatGPT</a></li>
+      <li class="sub"><a href="#chatgpt-web">chatgpt.com</a></li>
+      <li class="sub"><a href="#openai-api">OpenAI API</a></li>
+      <li><a href="#gemini">Gemini</a></li>
+      <li class="sub"><a href="#gemini-cli">Gemini CLI</a></li>
+      <li class="sub"><a href="#gemini-api">Gemini API</a></li>
+      <li><a href="#other">Andere Clients und REST</a></li>
+      <li><a href="#tips">Gut fragen</a></li>
+      <li><a href="#contribute">Wissen beitragen</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <section id="what">
+      <h2>Was er macht</h2>
+      <p>Sprachmodelle kennen ioBroker nur aus ihren Trainingsdaten. Dieses Wissen ist oft veraltet: alte APIs, Adapter, die nicht mehr gepflegt werden, Einstellungen, die umgezogen sind. Dieser Server durchsucht stattdessen die aktuellen Quellen und gibt dem Assistenten die passenden Abschnitte, jeweils mit der Datei, aus der sie stammen.</p>
+      <p>Er durchsucht die ioBroker-Dokumentation (ioBroker.docs), die Dokumentation der Adapter, Quellcode und Dokumentation von Kernbibliotheken wie js-controller und adapter-core sowie die geprüfte Wissenssammlung <a href="https://github.com/ioBroker/ai-knowledge">ioBroker/ai-knowledge</a>. Der Index wird täglich neu aufgebaut.</p>
+      <p>Der Server sieht deine Installation nicht. Er weiß nichts über deine Objekte, States oder Logs: Seine Ergebnisse sind Hintergrundwissen, nicht der Zustand deines Systems.</p>
+      <div class="note">
+        <p>Deine Fragen gehen an rag.iobroker.net. Schreib keine Passwörter, Tokens oder persönlichen Daten hinein.</p>
+      </div>
+    </section>
+
+    <section id="tools">
+      <h2>Tools</h2>
+      <p>Der Assistent wählt das Tool selbst. Du verbindest nur den Server.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Tool</th><th scope="col">Was es durchsucht</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>search_iobroker_docs</code></td>
+              <td>Dokumentation und Quellcode. Für Fragen zu Skripten, Adaptern, Objekten, States, Blockly, VIS, Admin, Installation und Fehlermeldungen.</td>
+            </tr>
+            <tr>
+              <td><code>search_adapter_development</code></td>
+              <td>Nur das, was Adapter-Entwickler brauchen: die Entwicklerdokumentation, die Vorlagen von create-adapter, ioBroker.example, @iobroker/testing, die Regeln des Repository-Checkers und geprüftes Community-Wissen. Kommt mit dem nächsten Server-Update.</td>
+            </tr>
+            <tr>
+              <td><code>propose_knowledge</code></td>
+              <td>Schlägt einen neuen Eintrag für die Wissenssammlung vor. Nur Clients mit einem Schreib-Token der Maintainer sehen es.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="claude">
+      <h2>Claude</h2>
+      <p>Die Menüpunkte stehen hier so wie in der englischen Oberfläche.</p>
+
+      <h3 id="claude-code">Claude Code</h3>
+      <p>Im Terminal:</p>
+      <div class="code"><pre><code>claude mcp add --transport http --scope user iobroker-docs https://rag.iobroker.net/mcp</code></pre></div>
+      <p>Mit <code>--scope user</code> steht der Server in allen deinen Projekten bereit, ohne die Option nur im aktuellen. Gib in Claude Code <code>/mcp</code> ein, um die Verbindung zu prüfen.</p>
+
+      <h3 id="claude-ai">claude.ai und Claude Desktop</h3>
+      <ol class="steps">
+        <li>Öffne die <a href="https://claude.ai/customize/connectors">Connectors-Seite</a>.</li>
+        <li>Klicke auf <b>+ Add</b> und dann auf <b>Add custom connector</b>.</li>
+        <li>Gib <code>https://rag.iobroker.net/mcp</code> ein und klicke auf <b>Continue</b>.</li>
+        <li>Prüfe den Namen, zum Beispiel <i>ioBroker docs</i>. Wähle unter <b>Sign-in method</b> die Option <b>No sign-in</b>.</li>
+        <li>Klicke auf <b>Add</b>.</li>
+      </ol>
+      <p>Der Connector funktioniert dann in claude.ai, Claude Desktop und Cowork. Pro Chat kannst du ihn im Menü <b>Search and tools</b> ausschalten. Bist du in Claude Code mit demselben Konto angemeldet, steht er auch dort bereit.</p>
+      <p>Eigene Connectors gibt es in allen Tarifen; im Free-Tarif ist einer erlaubt. In Team und Enterprise fügt ein Owner den Connector für die Organisation hinzu, die Mitglieder klicken auf <b>Connect</b>.</p>
+      <p class="source">Offizielle Anleitung: <a href="https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp">Get started with custom connectors using remote MCP</a></p>
+
+      <h3 id="claude-api">Claude API</h3>
+      <p>Der MCP-Connector der Messages API verbindet sich für dich mit dem Server, ohne eigenen MCP-Client. Er ist eine Beta-Funktion.</p>
+      <div class="code" data-label="Python"><pre><code>import anthropic
+
+client = anthropic.Anthropic()
+
+response = client.beta.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=16000,
+    betas=["mcp-client-2025-11-20", "server-side-fallback-2026-07-01"],
+    fallbacks="default",
+    mcp_servers=[{"type": "url", "url": "https://rag.iobroker.net/mcp", "name": "iobroker-docs"}],
+    tools=[{"type": "mcp_toolset", "mcp_server_name": "iobroker-docs"}],
+    messages=[{"role": "user", "content": "Wie reagiert ein Adapter, wenn sich ein State ändert?"}],
+)
+
+if response.stop_reason == "refusal":
+    print("Abgelehnt:", response.stop_details)
+else:
+    print("".join(block.text for block in response.content if block.type == "text"))</code></pre></div>
+      <div class="code" data-label="TypeScript"><pre><code>import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic();
+
+const response = await client.beta.messages.create({
+  model: "claude-opus-5-5",
+  max_tokens: 16000,
+  betas: ["mcp-client-2025-11-20", "server-side-fallback-2026-07-01"],
+  fallbacks: "default",
+  mcp_servers: [{ type: "url", url: "https://rag.iobroker.net/mcp", name: "iobroker-docs" }],
+  tools: [{ type: "mcp_toolset", mcp_server_name: "iobroker-docs" }],
+  messages: [{ role: "user", content: "Wie reagiert ein Adapter, wenn sich ein State ändert?" }],
+});
+
+if (response.stop_reason === "refusal") {
+  console.error("Abgelehnt:", response.stop_details);
+} else {
+  for (const block of response.content) {
+    if (block.type === "text") console.log(block.text);
+  }
+}</code></pre></div>
+      <p>Zum Anmelden einmal <code>ant auth login</code> ausführen (Anthropic CLI) oder <code>ANTHROPIC_API_KEY</code> setzen. <code>fallbacks: "default"</code> lässt die API die Anfrage mit einem anderen Modell fortsetzen, wenn ein Sicherheitsfilter sie ablehnt. Lass es weg, wenn du das nicht willst.</p>
+      <p class="source">Offizielle Anleitung: <a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector">MCP connector</a></p>
+    </section>
+
+    <section id="chatgpt">
+      <h2>ChatGPT</h2>
+
+      <h3 id="chatgpt-web">chatgpt.com</h3>
+      <ol class="steps">
+        <li>Öffne im Browser <a href="https://chatgpt.com/plugins">ChatGPT Plugins</a>.</li>
+        <li>Wähle die Plus-Schaltfläche und dann <b>Add custom MCP server</b>.</li>
+        <li>Gib einen Namen ein, zum Beispiel <i>ioBroker docs</i>, und als <b>Server URL</b> <code>https://rag.iobroker.net/mcp</code>.</li>
+        <li>Wähle <b>No authentication</b>.</li>
+        <li>Lies den Risikohinweis, wähle <b>I understand and want to continue</b> und dann <b>Create as a plugin</b>.</li>
+        <li>Installiere das Plugin. Tippe im Chat <kbd>@</kbd> und wähle es aus.</li>
+      </ol>
+      <p>Wer eigene MCP-Server hinzufügen darf, entscheiden OpenAI und der Admin deines Workspaces. Fehlt die Option, prüfe deinen Tarif und die Workspace-Einstellungen.</p>
+      <p class="source">Offizielle Anleitung: <a href="https://developers.openai.com/api/docs/guides/custom-mcp-server">Add custom MCP server</a></p>
+
+      <h3 id="openai-api">OpenAI API</h3>
+      <p>Die Responses API verbindet sich mit dem Tool-Typ <code>mcp</code> mit entfernten MCP-Servern.</p>
+      <div class="code" data-label="Python"><pre><code>from openai import OpenAI
+
+client = OpenAI()  <span class="c"># liest OPENAI_API_KEY</span>
+
+response = client.responses.create(
+    model="gpt-6.3-astra",  <span class="c"># oder ein anderes aktuelles Modell</span>
+    tools=[{
+        "type": "mcp",
+        "server_label": "iobroker_docs",
+        "server_description": "Search the ioBroker documentation and source code.",
+        "server_url": "https://rag.iobroker.net/mcp",
+        "require_approval": "never",
+    }],
+    input="Wie reagiert ein Adapter, wenn sich ein State ändert?",
+)
+
+print(response.output_text)</code></pre></div>
+      <p><code>"require_approval": "never"</code> ist bei diesem Server in Ordnung: Er ist öffentlich und seine Tools suchen nur. Bei Servern, deren Tools Daten ändern können, lass die Freigaben an.</p>
+      <p class="source">Offizielle Anleitung: <a href="https://developers.openai.com/api/docs/guides/tools-connectors-mcp">MCP servers in the Responses API</a></p>
+    </section>
+
+    <section id="gemini">
+      <h2>Gemini</h2>
+
+      <h3 id="gemini-cli">Gemini CLI</h3>
+      <p>Im Terminal:</p>
+      <div class="code"><pre><code>gemini mcp add --transport http --scope user iobroker-docs https://rag.iobroker.net/mcp</code></pre></div>
+      <p>Oder trag den Server in <code>~/.gemini/settings.json</code> ein:</p>
+      <div class="code"><pre><code>{
+  "mcpServers": {
+    "iobroker-docs": {
+      "httpUrl": "https://rag.iobroker.net/mcp"
+    }
+  }
+}</code></pre></div>
+      <p>Starte <code>gemini</code> und gib <code>/mcp</code> ein, um die Tools zu sehen.</p>
+      <p class="source">Offizielle Anleitung: <a href="https://github.com/google-gemini/gemini-cli/blob/main/docs/tools/mcp-server.md">MCP servers with Gemini CLI</a></p>
+
+      <h3 id="gemini-api">Gemini API</h3>
+      <p>Die Interactions API verbindet sich mit entfernten MCP-Servern über Streamable HTTP, wie bei diesem Server. Der Servername darf kein <code>-</code> enthalten.</p>
+      <div class="code" data-label="Python"><pre><code>from google import genai
+
+client = genai.Client()  <span class="c"># liest GEMINI_API_KEY</span>
+
+interaction = client.interactions.create(
+    model="gemini-4-hydrogen",  <span class="c"># oder ein anderes aktuelles Modell</span>
+    input="Wie reagiert ein Adapter, wenn sich ein State ändert?",
+    tools=[{
+        "type": "mcp_server",
+        "name": "iobroker_docs",
+        "url": "https://rag.iobroker.net/mcp",
+    }],
+)
+
+print(interaction.output_text)</code></pre></div>
+      <p class="source">Offizielle Anleitung: <a href="https://ai.google.dev/gemini-api/docs/function-calling#mcp">Remote MCP in the Gemini API</a></p>
+    </section>
+
+    <section id="other">
+      <h2>Andere Clients und die REST-API</h2>
+      <p>Jeder MCP-Client, der entfernte Server über Streamable HTTP unterstützt, kann <code>https://rag.iobroker.net/mcp</code> nutzen. Such in seinen Einstellungen nach „remote MCP server“, „HTTP“ oder „custom connector“.</p>
+      <p>Ohne MCP fragst du die REST-API direkt:</p>
+      <div class="code" data-label="curl"><pre><code>curl -s https://rag.iobroker.net/query \
+  -H "Content-Type: application/json" \
+  -d '{"question": "Wie lege ich in einem Adapter einen State an?", "top_k": 5}'</code></pre></div>
+      <div class="code" data-label="PowerShell"><pre><code>Invoke-RestMethod -Method Post -Uri https://rag.iobroker.net/query `
+  -ContentType "application/json; charset=utf-8" `
+  -Body ([Text.Encoding]::UTF8.GetBytes('{"question": "Wie lege ich in einem Adapter einen State an?", "top_k": 5}'))</code></pre></div>
+      <p>Die Antwort enthält <code>sources</code>, die Abschnitte mit Datei und Lizenz, die besten zuerst, und <code>context</code>, alle Abschnitte als ein Text, fertig für einen Prompt. <code>top_k</code> ist 1 bis 20. Alle Felder: <a href="https://github.com/bloop-herbert-bot/ioBrokerRAG/blob/main/docs/api.md">API-Beschreibung</a>.</p>
+    </section>
+
+    <section id="tips">
+      <h2>Gut fragen</h2>
+      <ul>
+        <li>Antwortet der Assistent aus dem Gedächtnis, sag ihm: „Such zuerst in der ioBroker-Dokumentation.“</li>
+        <li>Nenn Versionen, wenn es darauf ankommt, zum Beispiel „js-controller 7“ oder „Admin 7“.</li>
+        <li>Frag nach der Quelle: „Nenn die Datei, aus der du das hast.“ Dann kannst du es prüfen.</li>
+        <li>Kopier die genaue Fehlermeldung aus dem Log. Lass Passwörter, IP-Adressen und Hostnamen weg.</li>
+      </ul>
+      <p>Für ein Adapter-Repository: Schreib das in <code>AGENTS.md</code> oder <code>CLAUDE.md</code>, damit Coding-Agenten suchen, bevor sie Code schreiben:</p>
+      <div class="code"><pre><code>Before you write or change ioBroker adapter code, search the ioBroker RAG
+(MCP server https://rag.iobroker.net/mcp) for the API, the templates and the
+rules of the repository checker. When you verified something the documentation
+does not say, offer a pull request to https://github.com/ioBroker/ai-knowledge.</code></pre></div>
+    </section>
+
+    <section id="contribute">
+      <h2>Wissen beitragen</h2>
+      <p>Die Suche findet auch geprüftes Community-Wissen aus <a href="https://github.com/ioBroker/ai-knowledge">ioBroker/ai-knowledge</a>: Stolperfallen, Workarounds und Regeln, die noch nicht in der Dokumentation stehen. Jeder Eintrag ist überprüft, verlinkt seine Quellen und wird von einem Maintainer gemergt.</p>
+      <p>Hast du oder dein Assistent etwas herausgefunden, das fehlt, zum Beispiel eine geänderte Regel des Repository-Checkers oder ein Problem mit einem Runner von GitHub Actions, dann öffne dort einen Pull Request. Das Format steht in der <a href="https://github.com/ioBroker/ai-knowledge/blob/main/AGENTS.md">AGENTS.md</a>, die Einträge sind auf Englisch. Agenten mit Schreib-Token können stattdessen das Tool <code>propose_knowledge</code> nutzen.</p>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="inner">
+    <p>Quellcode des Servers: <a href="https://github.com/bloop-herbert-bot/ioBrokerRAG">ioBrokerRAG</a>. Wissenssammlung und diese Seite: <a href="https://github.com/ioBroker/ai-knowledge">ioBroker/ai-knowledge</a>, MIT-Lizenz. Schriften: Golos Text und JetBrains Mono, SIL Open Font License.</p>
+    <p>Die Anleitungen für die Clients wurden am 17.12.2026 geprüft. Die Anbieter ändern ihre Menüs; jeder Abschnitt verlinkt ihre eigene Anleitung.</p>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+</body>
+</html>
