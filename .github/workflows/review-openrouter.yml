@@ -1,17 +1,18 @@
 name: AI review (OpenRouter)
 # A model on OpenRouter (default DeepSeek, see tools/ai_review.py) checks changed entries against their sources and the
 # RAG server and posts one comment, which later runs update. It never approves, merges or pushes; a maintainer decides
-# (CODEOWNERS).
+# (CODEOWNERS). Pull requests without changed entries get no comment.
 #
 # Needs the secret OPENROUTER_API_KEY; without it the job only prints a notice. Another model: repository variable
 # AI_REVIEW_MODEL, e.g. deepseek/deepseek-v4.1-flash. Again by hand: Actions > AI review (OpenRouter) > Run workflow.
 #
-# pull_request_target runs for pull requests from forks too, with the workflow and the script of main. The files of
-# the pull request are only read as data through the API: nothing of it is checked out or run here.
+# It starts when the workflow Check of a pull request has finished, also for pull requests from forks (GitHub blocks
+# pull_request_target in public repositories). workflow_run runs the workflow and the script of main with the secret;
+# the files of the pull request are only read as data through the API: nothing of it is checked out or run here.
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths: ['knowledge/**']
+  workflow_run:
+    workflows: [Check]
+    types: [completed]
   workflow_dispatch:
     inputs:
       pr:
@@ -22,26 +23,50 @@ permissions:
   pull-requests: write
   issues: write
 concurrency:
-  group: ai-review-openrouter-${{ github.event.pull_request.number || inputs.pr }}
+  group: ai-review-openrouter-${{ inputs.pr || format('{0}:{1}', github.event.workflow_run.head_repository.full_name, github.event.workflow_run.head_branch) }}
   cancel-in-progress: true
 jobs:
   review:
-    if: github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - name: Find the pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          INPUT: ${{ inputs.pr }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ -n "$INPUT" ]; then
+            [[ "$INPUT" =~ ^[0-9]+$ ]] || { echo "::error::not a pull request number: $INPUT"; exit 1; }
+            echo "number=$INPUT" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::unexpected commit: $SHA"; exit 1; }
+          # The event lists no pull request when the branch is in a fork: find the open one at this commit.
+          number=$(gh pr list --repo "$REPO" --state open --limit 200 --json number,headRefOid,isDraft \
+            --jq ".[] | select(.headRefOid == \"$SHA\" and (.isDraft | not)) | .number" | head -n 1)
+          if [ -z "$number" ]; then
+            echo "::notice::no open pull request that is ready for review at $SHA (closed, draft or pushed again)"
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+      - if: steps.pr.outputs.number != ''
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - if: steps.pr.outputs.number != ''
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'
       - name: Review
+        if: steps.pr.outputs.number != ''
         run: python tools/ai_review.py --repo "$REPO" --pr "$PR"
         env:
           REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          PR: ${{ steps.pr.outputs.number }}
           GITHUB_TOKEN: ${{ github.token }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           AI_REVIEW_MODEL: ${{ vars.AI_REVIEW_MODEL }}
