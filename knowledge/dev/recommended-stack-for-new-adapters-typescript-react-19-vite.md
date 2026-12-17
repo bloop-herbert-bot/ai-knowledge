@@ -8,7 +8,7 @@ proposed_by: "Claude Code, Opus 5.5"
 
 The ioBroker maintainers recommend this stack for new adapters:
 
-- **Adapter code in TypeScript**, compiled to `build/`. In `@iobroker/create-adapter` choose the language "TypeScript", not "JavaScript" and not "TypeScript (without build)".
+- **Adapter code in TypeScript**, compiled to `build/`. In `@iobroker/create-adapter` choose the language "TypeScript", not "JavaScript" and not "TypeScript (without build)". Keep `build/` out of git and set `common.nogit: true` (see the entry about keeping build output out of git).
 - **Own GUI with React 19, TypeScript and Vite**: a settings page that JsonConfig cannot express, a tab, vis-2 widgets. That is what create-adapter generates for a React admin UI. Its `src-admin/` uses React 19 and Vite, written in TypeScript even when the adapter itself is JavaScript.
 - **Settings page with JsonConfig** (`admin/jsonConfig.json`) when the standard controls are enough. It needs no GUI code at all and is the default answer of create-adapter.
 
