@@ -90,7 +90,7 @@ Rules for the text:
 ## Review and publishing
 
 1. CI checks the format and looks for credentials. It also lists existing documentation on the same subject.
-2. Claude reviews the content against the sources and the documentation, and comments.
+2. An AI (DeepSeek through OpenRouter, or Claude) reviews the content against the sources and the documentation, and comments.
 3. A maintainer decides and merges. Nothing is merged without a human.
 4. The RAG index is rebuilt daily. A merged entry can be searched the next day.
 
