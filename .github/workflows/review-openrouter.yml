@@ -1,0 +1,47 @@
+name: AI review (OpenRouter)
+# A model on OpenRouter (default DeepSeek, see tools/ai_review.py) checks changed entries against their sources and the
+# RAG server and posts one comment, which later runs update. It never approves, merges or pushes; a maintainer decides
+# (CODEOWNERS).
+#
+# Needs the secret OPENROUTER_API_KEY; without it the job only prints a notice. Another model: repository variable
+# AI_REVIEW_MODEL, e.g. deepseek/deepseek-v4.1-flash. Again by hand: Actions > AI review (OpenRouter) > Run workflow.
+#
+# pull_request_target runs for pull requests from forks too, with the workflow and the script of main. The files of
+# the pull request are only read as data through the API: nothing of it is checked out or run here.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths: ['knowledge/**']
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Number of the pull request
+        required: true
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+concurrency:
+  group: ai-review-openrouter-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Review
+        run: python tools/ai_review.py --repo "$REPO" --pr "$PR"
+        env:
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+          GITHUB_TOKEN: ${{ github.token }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          AI_REVIEW_MODEL: ${{ vars.AI_REVIEW_MODEL }}

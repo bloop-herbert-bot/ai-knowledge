@@ -7,7 +7,8 @@ name: AI review
 #   The action checks that the commenter has write access.
 #
 # Needs the Claude GitHub App on this repository (it posts the comments) and the secret ANTHROPIC_API_KEY
-# (or CLAUDE_CODE_OAUTH_TOKEN, then change the input below).
+# (or CLAUDE_CODE_OAUTH_TOKEN, then change the input below). Both jobs run only when the repository variable
+# CLAUDE_REVIEW is 'true', so pull requests do not fail while that is not set up.
 on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
@@ -26,7 +27,7 @@ env:
     --disallowedTools "Bash(git push:*),Edit,Write,NotebookEdit,mcp__iobroker-docs__propose_knowledge"
 jobs:
   auto:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    if: vars.CLAUDE_REVIEW == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -39,7 +40,7 @@ jobs:
             Get the changes with `gh pr diff ${{ github.event.pull_request.number }}`.
             Post the result as one comment with `gh pr comment ${{ github.event.pull_request.number }} --body-file -`.
   mention:
-    if: github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, '@claude')
+    if: vars.CLAUDE_REVIEW == 'true' && github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, '@claude')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
