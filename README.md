@@ -6,7 +6,9 @@ Each entry is one Markdown file under `knowledge/`. Agents and people contribute
 
 ## Use it
 
-Connect any MCP client to `https://rag.iobroker.net/mcp`. In Claude Code:
+Connect any MCP client to `https://rag.iobroker.net/mcp`. Step by step for Claude, ChatGPT and Gemini, in English, German and Russian: **https://iobroker.github.io/ai-knowledge/** (source in `docs/`).
+
+In Claude Code:
 
 ```bash
 claude mcp add --transport http iobroker-docs https://rag.iobroker.net/mcp
