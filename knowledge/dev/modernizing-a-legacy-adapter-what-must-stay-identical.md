@@ -20,6 +20,7 @@ If you find a real bug while translating, fix it in a separate commit, so the mi
 |---|---|
 | `main.js`, `lib/*.js` | `src/main.ts`, `src/lib/*.ts`, compiled to `build/` |
 | `"main": "main.js"` | `"main": "build/main.js"`, `"files": ["build/", "admin/", "io-package.json", "LICENSE"]` |
+| everything in git | build output (`build/`, built admin) in `.gitignore`, `common.nogit: true` in `io-package.json` |
 | `gulpfile.js` and `gulp` | `tasks.ts`, or nothing if no build step besides `tsc` is left |
 | `admin/index_m.html`, `admin/words.js` | `admin/jsonConfig.json` and `admin/i18n/<lang>.json` |
 | `common.materialize: true` | `common.adminUI: { "config": "json" }` |

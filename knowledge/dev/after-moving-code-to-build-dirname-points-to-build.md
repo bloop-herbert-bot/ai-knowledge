@@ -13,7 +13,7 @@ When `main.js` becomes `src/main.ts` and is compiled to `build/main.js`, every p
 
 The npm package changes too:
 
-- `"main": "build/main.js"` in `package.json`. If that file is missing in the repository, the checker reports E5019 (see the entry about `build/` in git and `common.nogit`).
+- `"main": "build/main.js"` in `package.json`. If that file is missing in the repository, the checker reports E5019 unless `common.nogit` is set (see the entry about keeping build output out of git).
 - `files` must contain `build/` and all runtime assets, but neither `main.js`, `lib/` nor `src/`.
 - Delete `.npmignore`. When it exists next to `files`, the checker reports W9501. `files` alone decides what is published.
 
